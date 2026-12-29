@@ -21,5 +21,9 @@ with:
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ./www/nutri.by/
           protocol: ftps
-          timeout: 60000
           security: loose
+          timeout: 60000
+          exclude: |
+            /.git*
+            /.git*/
+            /node_modules/**
