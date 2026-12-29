@@ -1,0 +1,68 @@
+---
+import Heading from '../components/ui/Heading.astro';
+import HeroBooking from '../components/HeroBooking.astro';
+import PomegranateLight from '../components/PomegranateLight.astro';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Button from '../components/ui/Button.astro';
+
+import {services,directions} from '../data/site';
+---
+<Layout home>
+ <section class="hero hero-intro theme-deep" aria-labelledby="hero-title">
+  <img class="hero-image" src="/images/pomegranate.webp" alt="Спелый гранат в направленном свете на винном фоне" width="1536" height="1024" fetchpriority="high"/>
+  <PomegranateLight/>
+  <div class="container"><div class="hero-content">
+   <Heading as="h1" id="hero-title">Ваш проводник<br/> к осознанному питанию<br/> <em>и хорошему самочувствию</em></Heading>
+   <div class="hero-approach">
+    <p>Системный и персонализированный подход.</p>
+    <p>Индивидуальные консультации и сопровождение.</p>
+   </div>
+   <HeroBooking/>
+   <dl class="hero-facts" aria-label="Опыт и обучение">
+    <div><dt>3+</dt><dd>года практического опыта</dd></div>
+    <div><dt>100+</dt><dd>довольных клиентов</dd></div>
+    <div><dt>3000+</dt><dd>часов профессионального обучения</dd></div>
+   </dl>
+  </div></div>
+ </section>
+ <section class="section" id="directions"><div class="container"><div class="section-top" data-reveal><span class="eyebrow">С ЧЕМ Я ПОМОГАЮ</span><Heading as="h2">За каждым запросом —<br/><em>целая история.</em></Heading></div><div class="directions-grid">{directions.map(d=><article class="direction" data-reveal><div class="direction-head"><Icon name={d.icon} size={40}/></div><Heading as="h3">{d.name}</Heading><p>{d.text}</p></article>)}</div></div></section>
+ <section class="section work-formats theme-wine" id="formats" aria-labelledby="formats-title">
+  <div class="container">
+   <div class="section-top formats-heading" data-reveal><Heading as="h2" id="formats-title">Услуги</Heading></div>
+   <div class="format-grid">
+    {services.map(service => <ServiceCard service={service}/>)}
+   </div>
+   <div class="all-services"><Button variant="light" href="/services/">Все услуги</Button></div>
+  </div>
+ </section>
+</Layout>
+
+<style>
+.formats-heading {
+ display: block;
+}
+.all-services :global(.button) {
+ min-width: 220px;
+}
+.format-grid {
+ display: grid;
+ grid-template-columns: repeat(2,minmax(0,1fr));
+ gap: var(--space-7);
+}
+.all-services {
+ display: flex;
+ justify-content: flex-start;
+ margin-top: var(--space-10);
+}
+@media(max-width:600px) {
+ .format-grid {
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+ }
+ .all-services {
+  margin-top: var(--space-8);
+ }
+}
+</style>

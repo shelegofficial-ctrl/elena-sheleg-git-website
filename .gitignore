@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.astro/
+.sites-runtime/
+*.zip
+*.log
+.DS_Store
+*.tar.gz
+.pnpm-store/
+.sites-checkout/
+
+# Local secrets and editor settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+.openai/

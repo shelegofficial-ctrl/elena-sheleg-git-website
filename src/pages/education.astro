@@ -1,0 +1,297 @@
+---
+import Heading from '../components/ui/Heading.astro';
+import Layout from '../layouts/Layout.astro';
+import { educationGroups } from '../data/education';
+import PageIntro from '../components/PageIntro.astro';
+import Button from '../components/ui/Button.astro';
+import DisclosureButton from '../components/ui/DisclosureButton.astro';
+const documentSections = [
+ { id: 'documents', documents: educationGroups.filter(group => group.id !== 'modules').flatMap(group => group.documents) },
+ ...educationGroups.filter(group => group.id === 'modules'),
+];
+---
+<Layout title="Образование">
+ <PageIntro variant="light" title="Дипломы" accent="и сертификаты." titleId="documents-title"/>
+ <section class="education-documents" aria-label="Документы об образовании">
+  <div class="container">
+   {documentSections.map(group => {
+    const Content = group.id === 'modules' ? 'details' : 'div';
+    return <div class="education-group" id={group.id}>
+    <Content class:list={[group.id === 'modules' && 'module-disclosure']}>
+    {group.id === 'modules' && <DisclosureButton class="module-toggle" count={group.documents.length}>Другие сертификаты</DisclosureButton>}
+    <div class="diploma-grid">{group.documents.map(document => <article class="diploma-card">
+     <a class="diploma-preview" href={`/images/education/${document.file}`} data-document data-title={document.title} data-details={document.details} aria-label={`Открыть документ: ${document.title}`}>
+      <img src={`/images/education/${document.file}`} alt={document.title} width={document.file === 'certificate-29.png' || document.file === 'certificate-30.jpg' ? 800 : 1600} height={document.file === 'certificate-29.png' || document.file === 'certificate-30.jpg' ? 1133 : 1131} loading="lazy" decoding="async"/>
+      <span class="diploma-open" aria-hidden="true">Смотреть <span>↗</span></span>
+     </a>
+
+    </article>)}</div>
+    </Content>
+   </div>})}
+  </div>
+ </section>
+ <dialog class="document-viewer theme-deep" aria-labelledby="viewer-title">
+  <div class="viewer-toolbar"><p id="viewer-counter" aria-live="polite"></p><Button variant="plain" type="button" class="viewer-close" aria-label="Закрыть документ">Закрыть <span aria-hidden="true">×</span></Button></div>
+  <div class="viewer-image"><img alt=""/></div>
+  <div class="viewer-caption"><div><Heading as="h2" size="label" id="viewer-title"></Heading><p id="viewer-details"></p></div><div class="viewer-controls"><Button variant="outline" class="button-icon" type="button" data-prev aria-label="Предыдущий документ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></Button><Button variant="outline" class="button-icon" type="button" data-next aria-label="Следующий документ"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></Button></div></div>
+ </dialog>
+ <script>
+  document.addEventListener('astro:page-load', () => {
+  document.querySelectorAll<HTMLDetailsElement>('.module-disclosure').forEach(disclosure => {
+   const toggle = disclosure.querySelector<HTMLElement>('.module-toggle')!;
+   let expanded = disclosure.open;
+   let animation: Animation | undefined;
+   toggle.addEventListener('click', event => {
+    event.preventDefault();
+    const startHeight = disclosure.getBoundingClientRect().height;
+    expanded = !expanded;
+    animation?.cancel();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+     disclosure.open = expanded;
+     disclosure.style.overflow = '';
+     return;
+    }
+    disclosure.open = true;
+    const endHeight = expanded ? disclosure.getBoundingClientRect().height : toggle.getBoundingClientRect().height;
+    disclosure.style.overflow = 'hidden';
+    animation = disclosure.animate(
+     [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+     { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'both' }
+    );
+    animation.onfinish = () => {
+     disclosure.open = expanded;
+     animation?.cancel();
+     animation = undefined;
+     disclosure.style.overflow = '';
+    };
+   });
+  });
+  const viewer = document.querySelector<HTMLDialogElement>('.document-viewer');
+  const documents = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-document]'));
+  if (viewer) {
+   const image = viewer.querySelector<HTMLImageElement>('.viewer-image img')!;
+   let index = 0;
+   let previousOverflow = '';
+   function showDocument(nextIndex: number) {
+    index = (nextIndex + documents.length) % documents.length;
+    const document = documents[index];
+    image.src = document.href;
+    image.alt = document.dataset.title || '';
+    viewer!.querySelector('#viewer-title')!.textContent = document.dataset.title || '';
+    viewer!.querySelector('#viewer-details')!.textContent = document.dataset.details || '';
+    viewer!.querySelector('#viewer-counter')!.textContent = `${index + 1} / ${documents.length}`;
+   }
+   documents.forEach((document, i) => document.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showDocument(i);
+    previousOverflow = window.document.body.style.overflow;
+    viewer.showModal();
+    window.document.body.style.overflow = 'hidden';
+   }));
+   viewer.querySelector('.viewer-close')?.addEventListener('click', () => viewer.close());
+   viewer.querySelector('[data-prev]')?.addEventListener('click', () => showDocument(index - 1));
+   viewer.querySelector('[data-next]')?.addEventListener('click', () => showDocument(index + 1));
+   viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); showDocument(index - 1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); showDocument(index + 1); }
+   });
+   viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+   viewer.addEventListener('close', () => { window.document.body.style.overflow = previousOverflow; });
+  }
+  });
+ </script>
+</Layout>
+
+<style>
+:global(body:has(.education-documents)) {
+ overflow-anchor: none;
+}
+.diploma-preview:focus-visible .diploma-open {
+ opacity: 1;
+ visibility: visible;
+}
+@media(hover:hover) {
+ .diploma-preview:hover .diploma-open {
+  opacity: 1;
+  visibility: visible;
+ }
+}
+.module-disclosure {
+ border: 0;
+ padding: 0;
+}
+.module-disclosure[open] .diploma-grid {
+ margin-top: var(--space-8);
+}
+.education-documents {
+ padding: 0 0 110px;
+}
+.education-group {
+ scroll-margin-top: 35px;
+}
+.education-group+.education-group {
+ margin-top: 80px;
+}
+.diploma-grid {
+ display: grid;
+ grid-template-columns: repeat(3,minmax(0,1fr));
+ gap: 42px var(--space-7);
+}
+.diploma-card {
+ min-width: 0;
+}
+.diploma-preview {
+ display: block;
+ position: relative;
+ aspect-ratio: 1.414;
+ background: var(--surface-soft);
+ border: 1px solid var(--line);
+ padding: var(--space-3);
+ overflow: hidden;
+}
+.diploma-preview img {
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+ transition: transform .3s;
+}
+.diploma-preview:hover img {
+ transform: scale(1.025);
+}
+.diploma-open {
+ position: absolute;
+ right: 10px;
+ bottom: 10px;
+ display: flex;
+ align-items: center;
+ gap: var(--space-5);
+ background: var(--wine);
+ color: var(--white);
+ padding: 10px var(--space-4);
+ font-size: var(--type-body);
+ line-height: 1.5;
+ opacity: 0;
+ visibility: hidden;
+ pointer-events: none;
+ transition: opacity .2s,visibility .2s;
+}
+.diploma-open span {
+ font-size: var(--icon-size);
+}
+
+.document-viewer {
+ width: min(1400px,calc(100% - 40px));
+ max-width: none;
+ height: calc(100dvh - 40px);
+ max-height: none;
+ padding: var(--space-5) var(--space-7);
+ border: 1px solid color-mix(in srgb,var(--white) 19%,transparent);
+ background: var(--deep);
+ color: var(--white);
+ overflow: auto;
+}
+.document-viewer[open] {
+ display: flex;
+ flex-direction: column;
+}
+.document-viewer::backdrop {
+ background: var(--dialog-backdrop);
+ backdrop-filter: blur(7px);
+}
+.viewer-toolbar {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: var(--space-5);
+ flex-shrink: 0;
+ font-size: var(--type-meta);
+}
+
+
+.viewer-image {
+ flex: 1;
+ min-height: 0;
+ display: flex;
+ justify-content: center;
+ margin: 15px 0 var(--space-5);
+}
+.viewer-image img {
+ width: 100%;
+ height: 100%;
+ object-fit: contain;
+}
+.viewer-caption {
+ display: flex;
+ justify-content: space-between;
+ gap: var(--space-6);
+ align-items: center;
+ flex-shrink: 0;
+}
+.viewer-caption :global(h2) {
+ max-width: 850px;
+}
+.viewer-caption p {
+ font-size: var(--type-meta);
+ color: var(--pink);
+ margin-top: 6px;
+}
+.viewer-controls {
+ display: flex;
+ gap: 10px;
+ align-items: center;
+ flex-shrink: 0;
+}
+
+
+@media(max-width:960px) {
+ .diploma-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+ }
+ .viewer-caption {
+  align-items: start;
+ }
+ .viewer-controls {
+  flex-wrap: wrap;
+  max-width: 110px;
+ }
+}
+@media(max-width:600px) {
+ .education-documents {
+  padding-bottom: 65px;
+ }
+ .education-group+.education-group {
+  margin-top: 50px;
+ }
+ .diploma-grid {
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+ }
+ .diploma-preview {
+  padding: 10px;
+ }
+
+ .document-viewer {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 15px;
+  border: 0;
+ }
+ .viewer-caption {
+  flex-direction: column;
+  gap: 15px;
+ }
+ .viewer-controls {
+  max-width: none;
+  width: 100%;
+ }
+ .viewer-image {
+  margin-block: var(--space-3);
+  min-height: 120px;
+ }
+ .viewer-toolbar {
+  font-size: var(--type-meta);
+ }
+}
+</style>

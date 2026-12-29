@@ -1,0 +1,21 @@
+---
+import Heading from './ui/Heading.astro';
+import BookingLinks from './BookingLinks.astro';
+---
+<div id="booking" class="hero-booking" role="group" aria-labelledby="hero-booking-title">
+ <Heading as="h2" size="label" id="hero-booking-title">Записаться на консультацию:</Heading>
+ <BookingLinks display="buttons" showTitle={false}/>
+</div>
+<style>
+.hero-booking {
+ max-width: 660px;
+}
+.hero-booking :global(.ui-heading) {
+ margin-bottom: var(--space-3);
+}
+@media(max-width:700px) {
+ .hero-booking {
+  max-width: 420px;
+ }
+}
+</style>

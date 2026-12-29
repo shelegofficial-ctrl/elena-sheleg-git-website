@@ -1,0 +1,28 @@
+---
+import Heading from '../components/ui/Heading.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import Layout from '../layouts/Layout.astro';
+import AdditionalServices from '../components/AdditionalServices.astro';
+import ClientReviews from '../components/ClientReviews.astro';
+import {services,faqs} from '../data/site';
+import PageIntro from '../components/PageIntro.astro';
+import ServiceDetail from '../components/ServiceDetail.astro';
+---
+<Layout title="Услуги и цены">
+ <PageIntro variant="light" title="Услуги" accent="и цены." description="Индивидуальные онлайн-консультации и сопровождение. Для клиентов от 18 лет." titleId="services-title"/>
+ <section class="section service-details theme-light" aria-label="Форматы индивидуальной работы">
+  <div class="container"><div class="services-list">{services.map(service => <ServiceDetail service={service}/>)}</div></div>
+ </section>
+ <AdditionalServices/>
+ <section class="section faq-section theme-soft"><div class="container faq-layout"><div><span class="eyebrow">ВОПРОСЫ И ОТВЕТЫ</span><Heading as="h2">Прежде чем<br/><em>мы начнём.</em></Heading></div><div class="faq-list">{faqs.map(([q,a])=><Accordion title={q}>{a}</Accordion>)}</div></div></section>
+ <ClientReviews/>
+</Layout>
+
+<style>
+:global(#services-title + .page-description) {
+ max-width: none;
+}
+.service-details {
+ padding-top: 0;
+}
+</style>

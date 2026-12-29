@@ -1,0 +1,45 @@
+---
+import Heading from './ui/Heading.astro';
+interface Props {
+ title: string; accent?: string; description?: string; note?: string;
+ label?: string; showLabel?: boolean; variant?: 'light' | 'wine';
+ titleId?: string; breakTitle?: boolean; accentSeparator?: string;
+}
+const {title,accent,description,note,label,showLabel=Boolean(label),variant='wine',titleId='page-title',breakTitle=false,accentSeparator=' '}=Astro.props;
+---
+<section class:list={['page-intro',`page-intro--${variant}`,`theme-${variant}`]} aria-labelledby={titleId}>
+ <div class="container">
+  {showLabel && label && <span class="eyebrow">ЕЛЕНА ШЕЛЕГ / {label}</span>}
+  <Heading as="h1" id={titleId}>{title}{accent && <>{breakTitle ? <br/> : accentSeparator}<em>{accent}</em></>}</Heading>
+  {description && <p class="page-description">{description}</p>}
+  {note && <p class="page-note">{note}</p>}
+ </div>
+</section>
+<style>
+.page-intro {
+ padding: var(--space-page-top) 0 var(--space-page-bottom);
+}
+.page-intro--light {
+ padding-top: 0;
+}
+.page-intro--light>.container {
+ padding-top: var(--space-page-top);
+ border-top: 1px solid var(--line);
+}
+.eyebrow {
+ color: var(--accent);
+ margin-bottom: var(--space-5);
+}
+.page-description {
+ max-width: 640px;
+ margin-top: var(--space-4);
+ font-size: var(--type-body);
+ line-height: var(--leading-body);
+ color: var(--text-muted);
+}
+.page-note {
+ margin-top: var(--space-2);
+ font-size: var(--type-label);
+ color: var(--text-muted);
+}
+</style>
