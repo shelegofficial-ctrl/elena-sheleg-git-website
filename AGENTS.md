@@ -1,3 +1,7 @@
+# Личный сайт
+
+Работай только в этом репозитории. Это единственная текущая версия сайта. Используй Git для истории и восстановления. Не создавай дополнительные копии сайта, клоны, рабочие деревья или архивы исходников и сборок без прямой просьбы пользователя. Для сборки повторно используй dist.
+
 # Layout regression checks
 
 - Header positioning and reserved-space rules belong in `src/styles/header.css`. Do not reintroduce layout overrides for those elements in global CSS or page styles.
