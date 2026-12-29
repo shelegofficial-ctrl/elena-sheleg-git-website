@@ -27,3 +27,4 @@ with:
             /.git*
             /.git*/
             /node_modules/**
+ 
